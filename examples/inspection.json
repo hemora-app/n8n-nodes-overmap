@@ -1,0 +1,102 @@
+{
+  "name": "Overmap inspection history",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Run manually",
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000001",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1
+    },
+    {
+      "name": "Read pump",
+      "parameters": {
+        "resource": "asset",
+        "operation": "get",
+        "assetId": "aa000001-0000-4000-8000-000000000001"
+      },
+      "position": [
+        250,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000002",
+      "type": "n8n-nodes-overmap.overmap",
+      "typeVersion": 1
+    },
+    {
+      "name": "List inspections",
+      "parameters": {
+        "resource": "formSubmission",
+        "operation": "getAll",
+        "assetId": "={{ $json.uuid }}",
+        "returnAll": true
+      },
+      "position": [
+        500,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000003",
+      "type": "n8n-nodes-overmap.overmap",
+      "typeVersion": 1
+    },
+    {
+      "name": "Read response history",
+      "parameters": {
+        "resource": "fieldResponse",
+        "operation": "getAll",
+        "submissionId": "={{ $json.uuid }}",
+        "returnAll": true
+      },
+      "position": [
+        750,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000004",
+      "type": "n8n-nodes-overmap.overmap",
+      "typeVersion": 1
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Read pump",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read pump": {
+      "main": [
+        [
+          {
+            "node": "List inspections",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List inspections": {
+      "main": [
+        [
+          {
+            "node": "Read response history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

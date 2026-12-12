@@ -1,0 +1,51 @@
+name: Publish Overmap node
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Confirm the exact package version to publish
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Require matching release and license
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          test "$(node -p 'require("./package.json").version')" = "$RELEASE_VERSION"
+          test -f LICENSE
+          grep -q 'MIT License' LICENSE
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm pack --ignore-scripts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-package
+          path: '*.tgz'
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-package
+      - run: npm publish ./*.tgz --ignore-scripts --access public --provenance

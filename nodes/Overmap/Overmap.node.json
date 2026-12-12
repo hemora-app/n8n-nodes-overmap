@@ -1,0 +1,13 @@
+{
+	"node": "n8n-nodes-overmap.overmap",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Data & Storage"],
+	"resources": {
+		"credentialDocumentation": [
+			{ "url": "https://api.overmap.ai/docs/guides/authentication/#api-keys" }
+		],
+		"primaryDocumentation": [{ "url": "https://api.overmap.ai/docs/reference/form-submissions/" }]
+	},
+	"alias": ["Inspection", "Equipment", "Field operations"]
+}
