@@ -1,0 +1,67 @@
+{
+  "project": "12345678-1234-4567-8123-000000000001",
+  "formUid": "aSyntheticPumpRegister",
+  "registrations": 7,
+  "approved": 5,
+  "excluded": 2,
+  "assets": 4,
+  "matched": 1,
+  "needsReview": 5,
+  "decisions": [
+    {
+      "tag": "WELL-01",
+      "submissions": [
+        "101"
+      ],
+      "asset": "00000000-0000-4000-8000-000000000001",
+      "issues": []
+    },
+    {
+      "tag": "WELL-02",
+      "submissions": [
+        "102",
+        "106"
+      ],
+      "asset": "00000000-0000-4000-8000-000000000002",
+      "issues": [
+        "duplicate_approved_tag"
+      ]
+    },
+    {
+      "tag": "WELL-03",
+      "submissions": [
+        "103"
+      ],
+      "asset": null,
+      "issues": [
+        "missing_mapping"
+      ]
+    },
+    {
+      "tag": "WELL-04",
+      "submissions": [
+        "104"
+      ],
+      "asset": "00000000-0000-4000-8000-000000000044",
+      "issues": [
+        "mapped_asset_absent"
+      ]
+    },
+    {
+      "tag": "WELL-05",
+      "submissions": [],
+      "asset": "00000000-0000-4000-8000-000000000005",
+      "issues": [
+        "no_approved_registration"
+      ]
+    },
+    {
+      "tag": null,
+      "submissions": [],
+      "asset": "00000000-0000-4000-8000-000000000006",
+      "issues": [
+        "unmapped_asset"
+      ]
+    }
+  ]
+}

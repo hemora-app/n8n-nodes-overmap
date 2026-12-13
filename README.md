@@ -2,6 +2,10 @@
 
 Retrieve an equipment record, find its inspections and read the saved answers. For example, a field team can check a pump in [Overmap](https://overmap.ai/) and an n8n workflow can route the technician’s pressure reading for review.
 
+## Check a KoboToolbox register against Overmap assets
+
+Already collecting equipment tags with KoboToolbox? [Try a small register check](workflows/kobo/README.md) using built-in n8n nodes. Start with seven synthetic registrations and four Overmap assets. Find a duplicate tag, a missing asset and a misleading label. The offline walkthrough needs no service accounts or community node installation.
+
 ## Try the workflow from source
 
 This node is available from source. It has not been published to npm or verified for installation from the n8n catalog. To inspect the example first, open [the three-step workflow](examples/inspection.json). To run its tests locally, use Node.js 24 and npm.
@@ -18,7 +22,7 @@ The checks use simulated responses. To see a complete synthetic pump inspection 
 ## Connect Overmap
 
 1. Run `npm run dev` from the checkout above to start the n8n development instance. Use an isolated test project. [Self-service Overmap access](https://overmap.ai/pricing/#self-service) is currently free.
-2. Sign in to Overmap and [create a read-only API key](https://api.overmap.ai/authentication/api-keys/) with access to the required project. See [authentication](https://api.overmap.ai/docs/guides/authentication/#api-keys).
+2. [Sign in to Overmap or sign up](https://api.overmap.ai/accounts/login/). Choose an organization where you can access the test project. In the profile menu, open **Settings → Account → API keys → Create**. Name the key, turn on **Read-only** and choose an expiration before selecting **Create**. Copy the key now. It is shown only once. See [API key permissions and revocation](https://api.overmap.ai/docs/guides/authentication/#api-keys).
 3. Create an **Overmap API** credential in n8n. Paste only the key in the API Key field. The credential test checks the signed-in account. Project permissions determine which records it can read.
 4. Attach that credential to each Overmap node. Keep keys out of workflow parameters and exported files.
 
