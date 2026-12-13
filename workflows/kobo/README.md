@@ -2,7 +2,7 @@
 
 A field lead inherits a survey register and needs to know which approved equipment tags already have a dependable Overmap asset link. These two manual n8n workflows compare a register with the assets in one project. They produce a review list. They never create or update records.
 
-**Experimental workflow** · The files passed offline tests and n8n's node schema and graph checks. A full n8n import and calls to real services remain untested. Use synthetic records first. No npm package or custom node is needed.
+**Experimental workflow** · Both files imported into n8n 2.50.9 with all nine nodes and their connections intact. The walkthrough ran locally. A separate copy used the built-in KoboToolbox and HTTP Request nodes against two simulated endpoints on the same machine. It matched every decision in the expected output. Calls to real services remain untested. Use synthetic records first. No Overmap community node is required.
 
 ## Start without accounts
 
@@ -32,6 +32,16 @@ The workflow reads one bounded page. The [Kobo API](https://support.kobotoolbox.
 Use one registration per asset. Repeated inspections, historical migrations, real-time sync and automatic matching by labels or coordinates are outside scope. For large projects, implement and verify full pagination with snapshot consistency before use.
 
 ## Verify the workflow
+
+For a local check, import [walkthrough.json](walkthrough.json) into an isolated instance using the [n8n CLI](https://docs.n8n.io/hosting/cli-commands/). Use the workflow ID the instance assigns to the offline demo. Leave the connected version inactive.
+
+```sh
+n8n import:workflow --input=walkthrough.json
+n8n list:workflow
+n8n execute --id=YOUR_OFFLINE_DEMO_ID
+```
+
+Compare the final node with [expected.json](expected.json). To test completeness, change the expected registration count from seven to eight in a copy of the demo. The run should stop at **Check approved tags** before reading the assets.
 
 Run these commands from the repository root with Node.js 24 after installing the locked development dependencies.
 
