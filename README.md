@@ -2,6 +2,10 @@
 
 Retrieve an equipment record, find its inspections and read the saved answers. For example, a field team can check a pump in [Overmap](https://overmap.ai/) and an n8n workflow can route the technician’s pressure reading for review.
 
+## Check a KoboToolbox register against Overmap assets
+
+Already collecting equipment tags with KoboToolbox? [Try a small register check](workflows/kobo/README.md) using built-in n8n nodes. Start with seven synthetic registrations and four Overmap assets. Find a duplicate tag, a missing asset and a misleading label. The offline walkthrough needs no service accounts or community node installation.
+
 ## Try the workflow from source
 
 This node is available from source. It has not been published to npm or verified for installation from the n8n catalog. To inspect the example first, open [the three-step workflow](examples/inspection.json). To run its tests locally, use Node.js 24 and npm.

@@ -1,0 +1,33 @@
+{
+  "scope": {
+    "formUid": "aSyntheticPumpRegister",
+    "project": "12345678-1234-4567-8123-000000000001",
+    "koboCount": 7,
+    "assetCount": 4,
+    "links": [
+      ["WELL-01", "00000000-0000-4000-8000-000000000001"],
+      ["WELL-02", "00000000-0000-4000-8000-000000000002"],
+      ["WELL-04", "00000000-0000-4000-8000-000000000044"],
+      ["WELL-05", "00000000-0000-4000-8000-000000000005"]
+    ]
+  },
+  "kobo": [
+    {"_id":101, "external_id":"WELL-01", "_validation_status":{"uid":"validation_status_approved"}},
+    {"_id":102, "external_id":"WELL-02", "_validation_status":{"uid":"validation_status_approved"}},
+    {"_id":103, "external_id":"WELL-03", "_validation_status":{"uid":"validation_status_approved"}},
+    {"_id":104, "external_id":"WELL-04", "_validation_status":{"uid":"validation_status_approved"}},
+    {"_id":105, "external_id":"WELL-05", "_validation_status":{"uid":"validation_status_on_hold"}},
+    {"_id":106, "external_id":"WELL-02", "_validation_status":{"uid":"validation_status_approved"}},
+    {"_id":107, "external_id":"WELL-01", "_validation_status":{"uid":"validation_status_not_approved"}}
+  ],
+  "overmap": {
+    "statusCode":200,
+    "headers":{},
+    "body":[
+      {"project":"12345678-1234-4567-8123-000000000001", "uuid":"00000000-0000-4000-8000-000000000001","label":"West pump"},
+      {"project":"12345678-1234-4567-8123-000000000001", "uuid":"00000000-0000-4000-8000-000000000002","label":"West pump"},
+      {"project":"12345678-1234-4567-8123-000000000001", "uuid":"00000000-0000-4000-8000-000000000005","label":"North pump"},
+      {"project":"12345678-1234-4567-8123-000000000001", "uuid":"00000000-0000-4000-8000-000000000006","label":"WELL-03"}
+    ]
+  }
+}

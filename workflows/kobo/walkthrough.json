@@ -1,0 +1,199 @@
+{
+  "name": "Offline demo - Reconcile approved KoboToolbox equipment registrations with Overmap assets",
+  "nodes": [
+    {
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "id": "9d940026-1d5a-4a19-9421-10000000000",
+      "name": "Run register check",
+      "position": [
+        0,
+        260
+      ]
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Edit the config object only. Keep credentials in the service nodes.\nconst config = {\n  \"formUid\": \"aSyntheticPumpRegister\",\n  \"project\": \"12345678-1234-4567-8123-000000000001\",\n  \"koboCount\": 7,\n  \"assetCount\": 4,\n  \"links\": [\n    [\n      \"WELL-01\",\n      \"00000000-0000-4000-8000-000000000001\"\n    ],\n    [\n      \"WELL-02\",\n      \"00000000-0000-4000-8000-000000000002\"\n    ],\n    [\n      \"WELL-04\",\n      \"00000000-0000-4000-8000-000000000044\"\n    ],\n    [\n      \"WELL-05\",\n      \"00000000-0000-4000-8000-000000000005\"\n    ]\n  ]\n};\nfunction scope(config) {\n  function uuid(value) {\n    return typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value)\n      && value !== '00000000-0000-0000-0000-000000000000';\n  }\n  if (!uuid(config.project) || typeof config.formUid !== 'string'\n      || !/^[A-Za-z0-9_-]{6,64}$/.test(config.formUid)) {\n    throw Error('Set the Kobo form UID and lowercase Overmap project UUID.');\n  }\n  if (![config.koboCount, config.assetCount].every(n => Number.isInteger(n) && n >= 1 && n <= 99)) {\n    throw Error('Enter independent totals of 1 to 99 for each complete register.');\n  }\n  if (!Array.isArray(config.links)) throw Error('Supply an array of reviewed links.');\n  const tags = new Set(), ids = new Set();\n  for (const pair of config.links) {\n    if (!Array.isArray(pair) || pair.length !== 2) throw Error('Expected equipment tag and asset UUID.');\n    const [tag, id] = pair;\n    if (typeof tag !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(tag)\n        || !uuid(id) || tags.has(tag) || ids.has(id)) {\n      throw Error('Verify unique, case-sensitive equipment tags and lowercase asset UUIDs.');\n    }\n    tags.add(tag);\n    ids.add(id);\n  }\n  return config;\n}\nreturn [{json:scope(config)}];"
+      },
+      "id": "9d940026-1d5a-4a19-9421-10000000001",
+      "name": "Define scope",
+      "position": [
+        260,
+        260
+      ]
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = [\n  {\n    \"_id\": 101,\n    \"external_id\": \"WELL-01\",\n    \"_validation_status\": {\n      \"uid\": \"validation_status_approved\"\n    }\n  },\n  {\n    \"_id\": 102,\n    \"external_id\": \"WELL-02\",\n    \"_validation_status\": {\n      \"uid\": \"validation_status_approved\"\n    }\n  },\n  {\n    \"_id\": 103,\n    \"external_id\": \"WELL-03\",\n    \"_validation_status\": {\n      \"uid\": \"validation_status_approved\"\n    }\n  },\n  {\n    \"_id\": 104,\n    \"external_id\": \"WELL-04\",\n    \"_validation_status\": {\n      \"uid\": \"validation_status_approved\"\n    }\n  },\n  {\n    \"_id\": 105,\n    \"external_id\": \"WELL-05\",\n    \"_validation_status\": {\n      \"uid\": \"validation_status_on_hold\"\n    }\n  },\n  {\n    \"_id\": 106,\n    \"external_id\": \"WELL-02\",\n    \"_validation_status\": {\n      \"uid\": \"validation_status_approved\"\n    }\n  },\n  {\n    \"_id\": 107,\n    \"external_id\": \"WELL-01\",\n    \"_validation_status\": {\n      \"uid\": \"validation_status_not_approved\"\n    }\n  }\n];\nreturn rows.map(json=>({json}));"
+      },
+      "id": "9d940026-1d5a-4a19-9421-10000000002",
+      "name": "Read Kobo registrations",
+      "position": [
+        520,
+        260
+      ]
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function approvedRegister(config, rows) {\n  if (rows.length !== config.koboCount || rows.length >= 100) {\n    throw Error('Kobo count differs or exceeds scope. Check access, changes and paging.');\n  }\n  const ids = new Set(), register = [];\n  for (const row of rows) {\n    const id = String(row._id);\n    if (!['string', 'number'].includes(typeof row._id) || !/^[1-9][0-9]*$/.test(id)\n        || !Number.isSafeInteger(Number(id)) || ids.has(id)) throw Error('Missing or duplicate Kobo row ID.');\n    ids.add(id);\n    const status = row._validation_status;\n    if (status === null || (status && typeof status === 'object'\n         && !Array.isArray(status) && Object.keys(status).length === 0)) continue;\n    if (!status || typeof status !== 'object' || Array.isArray(status)) {\n      throw Error('Expected raw Kobo API validation data. Check required fields and reformatting.');\n    }\n    if (['validation_status_not_approved','validation_status_on_hold'].includes(status.uid)) continue;\n    if (status.uid !== 'validation_status_approved') throw Error('Unknown Kobo validation code.');\n    if (typeof row.external_id !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(row.external_id)) {\n      throw Error('Approved registration needs a stable top-level external_id.');\n    }\n    register.push({tag:row.external_id, submission:id});\n  }\n  return {config, register, excluded:rows.length-register.length};\n}\nconst config = $('Define scope').first().json;\nreturn [{json:approvedRegister(config,$input.all().map(item=>item.json))}];"
+      },
+      "id": "9d940026-1d5a-4a19-9421-10000000003",
+      "name": "Check approved tags",
+      "position": [
+        780,
+        260
+      ]
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{json:{\n  \"statusCode\": 200,\n  \"headers\": {},\n  \"body\": [\n    {\n      \"project\": \"12345678-1234-4567-8123-000000000001\",\n      \"uuid\": \"00000000-0000-4000-8000-000000000001\",\n      \"label\": \"West pump\"\n    },\n    {\n      \"project\": \"12345678-1234-4567-8123-000000000001\",\n      \"uuid\": \"00000000-0000-4000-8000-000000000002\",\n      \"label\": \"West pump\"\n    },\n    {\n      \"project\": \"12345678-1234-4567-8123-000000000001\",\n      \"uuid\": \"00000000-0000-4000-8000-000000000005\",\n      \"label\": \"North pump\"\n    },\n    {\n      \"project\": \"12345678-1234-4567-8123-000000000001\",\n      \"uuid\": \"00000000-0000-4000-8000-000000000006\",\n      \"label\": \"WELL-03\"\n    }\n  ]\n}}];"
+      },
+      "id": "9d940026-1d5a-4a19-9421-10000000004",
+      "name": "Read Overmap assets",
+      "position": [
+        1040,
+        260
+      ]
+    },
+    {
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function reconcile(snapshot, response) {\n  const {config, register, excluded} = snapshot;\n  if (response.statusCode !== 200 || !Array.isArray(response.body)\n      || response.body.length !== config.assetCount || response.body.length >= 100\n      || !response.headers || typeof response.headers !== 'object' || Array.isArray(response.headers)\n      || Object.keys(response.headers).some(key => ['link', 'content-range'].includes(key.toLowerCase()))) {\n    throw Error('Check complete Overmap asset list, total, permissions and paging.');\n  }\n  const assets = new Set();\n  for (const row of response.body) {\n    if (row.project !== config.project || typeof row.uuid !== 'string'\n        || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(row.uuid)\n        || row.uuid === '00000000-0000-0000-0000-000000000000' || assets.has(row.uuid)) {\n      throw Error('Check project and unique Overmap asset UUIDs.');\n    }\n    assets.add(row.uuid);\n  }\n  const byTag = new Map(), byAsset = new Map();\n  for (const [tag, id] of config.links) byAsset.set(id,tag);\n  for (const {tag,submission} of register) {\n    if (!byTag.has(tag)) byTag.set(tag,[]);\n    byTag.get(tag).push(submission);\n  }\n  const mapping = new Map(config.links);\n  const tags = Array.from(new Set([...byTag.keys(), ...mapping.keys()])).sort();\n  const decisions = [];\n  for (const tag of tags) {\n    const submissions = (byTag.get(tag) || []).sort();\n    const asset = mapping.get(tag) || null;\n    const issues = [];\n    if (!submissions.length) issues.push('no_approved_registration');\n    if (submissions.length > 1) issues.push('duplicate_approved_tag');\n    if (!asset) issues.push('missing_mapping');\n    else if (!assets.has(asset)) issues.push('mapped_asset_absent');\n    decisions.push({tag, submissions, asset, issues});\n  }\n  for (const asset of Array.from(assets).sort()) {\n    if (!byAsset.has(asset)) decisions.push({tag:null, submissions:[], asset, issues:['unmapped_asset']});\n  }\n  const matched = decisions.filter(row=>row.issues.length===0).length;\n  return {\n    project:config.project, formUid:config.formUid,\n    registrations:config.koboCount, approved:register.length, excluded,\n    assets:assets.size, matched, needsReview:decisions.length-matched, decisions\n  };\n}\nconst responses = $input.all();\nif (responses.length !== 1) throw Error('Expected a single Overmap response.');\nreturn [{json:reconcile($('Check approved tags').first().json, responses[0].json)}];"
+      },
+      "id": "9d940026-1d5a-4a19-9421-10000000005",
+      "name": "Review reconciliation",
+      "position": [
+        1300,
+        260
+      ]
+    },
+    {
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "9d940026-1d5a-4a19-9421-30000000000",
+      "name": "Guide 1",
+      "position": [
+        -60,
+        0
+      ],
+      "parameters": {
+        "content": "## Offline walkthrough\nExecute the workflow. Both service nodes return synthetic data, with no connection or key required.",
+        "width": 480,
+        "height": 208,
+        "color": 5
+      }
+    },
+    {
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "9d940026-1d5a-4a19-9421-30000000001",
+      "name": "Guide 2",
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "content": "## Approved registrations\nOnly approved Kobo records enter the comparison. A repeated tag needs human review even if the mapping is unique.",
+        "width": 480,
+        "height": 208,
+        "color": 5
+      }
+    },
+    {
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "id": "9d940026-1d5a-4a19-9421-30000000002",
+      "name": "Guide 3",
+      "position": [
+        980,
+        0
+      ],
+      "parameters": {
+        "content": "## Inspect the final output\nOne match and five decisions need attention. Change a label to confirm it has no effect. No writes occur.",
+        "width": 480,
+        "height": 208,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Run register check": {
+      "main": [
+        [
+          {
+            "node": "Define scope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define scope": {
+      "main": [
+        [
+          {
+            "node": "Read Kobo registrations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Kobo registrations": {
+      "main": [
+        [
+          {
+            "node": "Check approved tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check approved tags": {
+      "main": [
+        [
+          {
+            "node": "Read Overmap assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Overmap assets": {
+      "main": [
+        [
+          {
+            "node": "Review reconciliation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}
