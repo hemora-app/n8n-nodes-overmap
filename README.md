@@ -22,7 +22,7 @@ The checks use simulated responses. To see a complete synthetic pump inspection 
 ## Connect Overmap
 
 1. Run `npm run dev` from the checkout above to start the n8n development instance. Use an isolated test project. [Self-service Overmap access](https://overmap.ai/pricing/#self-service) is currently free.
-2. Sign in to Overmap and [create a read-only API key](https://api.overmap.ai/authentication/api-keys/) with access to the required project. See [authentication](https://api.overmap.ai/docs/guides/authentication/#api-keys).
+2. [Sign in to Overmap or sign up](https://api.overmap.ai/accounts/login/). Choose an organization where you can access the test project. In the profile menu, open **Settings → Account → API keys → Create**. Name the key, turn on **Read-only** and choose an expiration before selecting **Create**. Copy the key now. It is shown only once. See [API key permissions and revocation](https://api.overmap.ai/docs/guides/authentication/#api-keys).
 3. Create an **Overmap API** credential in n8n. Paste only the key in the API Key field. The credential test checks the signed-in account. Project permissions determine which records it can read.
 4. Attach that credential to each Overmap node. Keep keys out of workflow parameters and exported files.
 
