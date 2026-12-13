@@ -121,6 +121,22 @@
     {
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
+      "id": "9d940026-1d5a-4a19-9421-40000000003",
+      "name": "Workflow setup",
+      "position": [
+        -660,
+        -40
+      ],
+      "parameters": {
+        "content": "### How it works\nRun this manual check to compare approved KoboToolbox tags with one Overmap project. It reports matches and exceptions without changing either service. The HTTP node reads full asset records into n8n. Use a private workspace authorized for that project.\n\n### Setup\n1. Pause edits. Verify both complete totals separately, including unreviewed registrations. Each must be 1–99.\n2. In **Define scope**, set formUid, project, koboCount and assetCount. Use the Kobo form UID and Overmap project UUID. Set links to an array of reviewed [tag, lowercase asset UUID] pairs. Start with an empty array to find missing links.\n3. In **Read Kobo registrations**, choose a KoboToolbox credential for the correct server. The form needs a top-level text field named **external_id**.\n4. In **Read Overmap assets**, select a Bearer Auth credential with a read-only Overmap key.\n5. Execute once. Check both totals and one known match in **Review reconciliation**. Stop if counts differ. Resolve duplicates and missing links before trusting the report.",
+        "width": 560,
+        "height": 740,
+        "color": 1
+      }
+    },
+    {
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
       "id": "9d940026-1d5a-4a19-9421-40000000000",
       "name": "Guide 1",
       "position": [
@@ -128,10 +144,10 @@
         0
       ],
       "parameters": {
-        "content": "## 1 · Scope\nIn Define scope, enter a Kobo form UID, Overmap project UUID, full counts (1–99 each) and reviewed links as [tag, asset UUID] pairs. See README.",
+        "content": "## Set the scope\nMatch one stable register to one project. Keep secrets out of the configuration.",
         "width": 480,
-        "height": 208,
-        "color": 5
+        "height": 440,
+        "color": 7
       }
     },
     {
@@ -144,10 +160,10 @@
         0
       ],
       "parameters": {
-        "content": "## 2 · Register\nSelect a Kobo credential. Use one top-level external_id per registration. Leave the 100-row limit in place to detect an oversized register.",
+        "content": "## Check the register\nKeep the 100-row limit. Reaching it stops the run so a partial register cannot pass.",
         "width": 480,
-        "height": 208,
-        "color": 5
+        "height": 440,
+        "color": 7
       }
     },
     {
@@ -160,10 +176,10 @@
         0
       ],
       "parameters": {
-        "content": "## 3 · Compare\nSelect an Overmap read-only Bearer credential. Run once, check both counts and inspect decisions. Missing links and stale UUIDs require review. No writes.",
+        "content": "## Inspect the matches\nCompare reviewed IDs instead of labels. Check the physical tag before relying on a match.",
         "width": 480,
-        "height": 208,
-        "color": 4
+        "height": 440,
+        "color": 7
       }
     }
   ],

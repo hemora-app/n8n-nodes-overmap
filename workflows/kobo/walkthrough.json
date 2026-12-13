@@ -85,6 +85,22 @@
     {
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
+      "id": "9d940026-1d5a-4a19-9421-30000000003",
+      "name": "Workflow setup",
+      "position": [
+        -660,
+        -40
+      ],
+      "parameters": {
+        "content": "### How it works\nA crew registered seven wells in KoboToolbox. Which approved tags match the four assets in an Overmap project? This manual walkthrough uses synthetic records. It checks approved tags against a reviewed list of asset IDs and flags ambiguous or missing links. It never calls either service.\n\n### Setup\n1. Import this file into a blank n8n workflow. Only built-in nodes are required. Leave the sample data in place. You need no service accounts or credentials.\n2. Choose **Execute workflow** and open **Review reconciliation**.\n3. Check that **WELL-01** is the only match. Five registrations were approved. The report lists five exceptions, including a repeated tag and an asset without a mapping.\n\n### Customization\nIn a copy, change the expected registration count from seven to eight in **Define scope**. Run again. The count check should stop the workflow before it reports a match.",
+        "width": 560,
+        "height": 620,
+        "color": 1
+      }
+    },
+    {
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
       "id": "9d940026-1d5a-4a19-9421-30000000000",
       "name": "Guide 1",
       "position": [
@@ -92,10 +108,10 @@
         0
       ],
       "parameters": {
-        "content": "## Offline walkthrough\nExecute the workflow. Both service nodes return synthetic data, with no connection or key required.",
+        "content": "## Start with known totals\nSeven registrations and four assets define the expected scope. Run manually to repeat the same check.",
         "width": 480,
-        "height": 208,
-        "color": 5
+        "height": 440,
+        "color": 7
       }
     },
     {
@@ -108,10 +124,10 @@
         0
       ],
       "parameters": {
-        "content": "## Approved registrations\nOnly approved Kobo records enter the comparison. A repeated tag needs human review even if the mapping is unique.",
+        "content": "## Keep approved tags\nTwo records stay out. A repeated approved tag needs review even if its asset link is unique.",
         "width": 480,
-        "height": 208,
-        "color": 5
+        "height": 440,
+        "color": 7
       }
     },
     {
@@ -124,10 +140,10 @@
         0
       ],
       "parameters": {
-        "content": "## Inspect the final output\nOne match and five decisions need attention. Change a label to confirm it has no effect. No writes occur.",
+        "content": "## Check the exceptions\nOnly WELL-01 matches. Inspect the other five decisions before changing a mapping.",
         "width": 480,
-        "height": 208,
-        "color": 4
+        "height": 440,
+        "color": 7
       }
     }
   ],

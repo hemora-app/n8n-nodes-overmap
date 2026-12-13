@@ -48,8 +48,9 @@ test('export is inactive and free of credential assignments and pinned execution
     assert.equal(workflow.active,false);
     assert.equal(workflow.settings.saveManualExecutions,false);
     assert.ok(!workflow.pinData && !workflow.staticData);
-    assert.equal(new Set(workflow.nodes.map(n=>n.id)).size,9);
-    assert.equal(new Set(workflow.nodes.map(n=>n.name)).size,9);
+    assert.equal(workflow.nodes.length,10);
+    assert.equal(new Set(workflow.nodes.map(n=>n.id)).size,workflow.nodes.length);
+    assert.equal(new Set(workflow.nodes.map(n=>n.name)).size,workflow.nodes.length);
     for (const node of workflow.nodes) {
       assert.ok(!node.credentials && !node.continueOnFail && !node.disabled);
       assert.ok(/^n8n-nodes-base\.(manualTrigger|code|stickyNote|koBoToolbox|httpRequest)$/.test(node.type));
@@ -59,6 +60,33 @@ test('export is inactive and free of credential assignments and pinned execution
     });
   }
   assert.ok(demo.nodes.every(n=>!n.type.match(/httpRequest|koBoToolbox/)));
+});
+for (const workflow of [demo,live]) test('canvas setup and section notes for '+workflow.name,()=>{
+  const notes=workflow.nodes.filter(n=>n.type==='n8n-nodes-base.stickyNote');
+  const count=text=>text.trim().split(/\s+/).length;
+  assert.equal(notes.length,4);
+  const [intro,...sections]=notes;
+  const {content,width,color}=intro.parameters;
+  assert.equal(color,1);
+  assert.match(content,/^### How it works\n[\s\S]+\n### Setup\n/);
+  assert.ok(count(content)>=100 && count(content)<=300);
+  assert.ok(intro.position[0]+width<sections[0].position[0]);
+  assert.ok(intro.position[1]<=Math.min(...sections.map(n=>n.position[1])));
+  for (const text of workflow===demo ? ['WELL-01','synthetic','five'] :
+    ['external_id','1–99','read-only','full asset records','UUID','Define scope']) assert.ok(content.includes(text),text);
+  const members=[];
+  for (const note of sections) {
+    const [left,top]=note.position;
+    const p=note.parameters;
+    assert.equal(p.color,7);
+    assert.match(p.content,/^## [^\n]+\n[^\n]+$/);
+    assert.ok(count(p.content)<50);
+    const group=workflow.nodes.slice(0,6).filter(({position:[x,y]})=>
+      x>=left && x+100<=left+p.width && y>=top+130 && y+120<=top+p.height);
+    assert.equal(group.length,2);
+    members.push(...group);
+  }
+  assert.deepEqual(members,workflow.nodes.slice(0,6));
 });
 test('read requests use only approved scope values, no attachments or submitted fields sent to Overmap',()=>{
   const k=live.nodes[2].parameters,h=live.nodes[4].parameters;

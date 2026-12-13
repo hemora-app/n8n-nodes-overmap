@@ -2,7 +2,9 @@
 
 A field lead inherits a survey register and needs to know which approved equipment tags already have a dependable Overmap asset link. These two manual n8n workflows compare a register with the assets in one project. They produce a review list. They never create or update records.
 
-**Experimental workflow** · Both files imported into n8n 2.50.9 with all nine nodes and their connections intact. The walkthrough ran locally. A separate copy used the built-in KoboToolbox and HTTP Request nodes against two simulated endpoints on the same machine. It matched every decision in the expected output. Calls to real services remain untested. Use synthetic records first. No Overmap community node is required.
+**Experimental workflow** · Both files imported into n8n 2.50.9 with six working nodes, four notes and the original connections intact. The offline walkthrough returned the same six decisions on two runs. Changing the expected count from seven to eight stopped the run before comparison. A separate copy used the built-in KoboToolbox and HTTP Request nodes against two simulated endpoints on the same machine. It matched every decision in the expected output. Calls to real services remain untested. Use synthetic records first. No Overmap community node is required.
+
+The yellow note at the top left explains how to run each workflow. Three section notes group the steps into setup, registration checks and asset matching. The workflows follow the same sequence, but only the connected file accesses service records.
 
 ## Start without accounts
 
